@@ -40,6 +40,9 @@ textarea{resize:vertical;field-sizing:content}
 .long{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--link)}.long:empty{display:none}
 .c{display:flex;align-items:center;gap:8px;min-height:44px}.c input{width:20px;height:20px;accent-color:var(--red)}
 .add{margin-top:12px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pl,.mf{flex-wrap:wrap}.mf{flex:1}.pl>input{flex:1 1 120px;width:auto}.pl .st{flex:0 0 92px}.pl .zip{flex:0 0 96px}
+.mf .dg{flex:1 1 150px}.mf>input{flex:1 1 130px;width:auto}.mj .i{margin-top:4px}.mj+.mj{margin-top:4px}
+.gp{align-items:center}.gp span{flex:none;font-size:14px}
 .more{border-color:transparent;background:none;color:var(--link);font-size:14px;font-weight:400;text-decoration:underline}
 .s-p{padding-left:16px}.s-d{padding-left:32px}.s-h textarea,.s-p textarea{font-weight:700}
 .b .ks{width:118px;flex:none;margin-top:0;padding-inline:6px;font-size:14px}
@@ -67,32 +70,45 @@ footer{padding:20px max(4vw,16px);font-size:14px;border-top:1px solid var(--line
 /* ---------- data ---------- */
 const MONTHS='January February March April May June July August September October November December'.split(' ');
 const KEY='corsair-resume-v1';
-const newEdu=()=>({school:'',college:'',loc:'',m:'',y:'',major:'',many:false,gpa:'',sat:'',honors:'',course:''});
+const newMajor=(deg='',name='',other='')=>({deg,other,name});
+const newEdu=()=>({school:'',college:'',city:'',st:'',m:'',y:'',majors:[newMajor()],gpa:'',scale:'4.00',sat:'',honors:'',course:''});
 /* One line under a job. k is its style: '' bullet, h subheading, p project title, d detail */
 const newLine=(t='',k='')=>({t,k});
 const NEXT={'':'',h:'p',p:'d',d:'d'}; // the style of the line that Enter adds
-const newJob=()=>({org:'',role:'',loc:'',sm:'',sy:'',em:'',ey:'',now:false,b:[newLine(),newLine(),newLine()]});
-const blank=()=>({name:'',phone:'',email:'',home:'',here:'',edu:[newEdu(),newEdu()],exp:[newJob()],lead:[newJob()],interests:''});
-const job=(org,role,loc,sm,sy,em,ey,b)=>({org,role,loc,sm,sy,em,ey,now:!em,b:b.map(x=>typeof x==='string'?newLine(x):newLine(x[1],x[0]))});
-const SAMPLE={name:'Jordan Avery',phone:'(555) 555-0142',email:'jordan.avery@example.com',home:'Macon, GA 31201',here:'Athens, GA 30605',
-edu:[{...newEdu(),school:'University of Georgia',college:'Example Honors College',loc:'Athens, GA',m:'December',y:'2028',major:'Bachelor of Arts in History, Bachelor of Science in Statistics',many:true,gpa:'3.72/4.00',honors:"Dean's List, Sample Essay Prize",course:'Data Visualization, Survey Design, Public History'},
-{...newEdu(),school:'Example High School',loc:'Macon, GA',m:'June',y:'2024',gpa:'3.95/4.00',sat:'1310',honors:'Yearbook Editor Award'}],
+const newJob=()=>({org:'',role:'',city:'',st:'',sm:'',sy:'',em:'',ey:'',now:false,b:[newLine(),newLine(),newLine()]});
+const STATES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+const DEGREES=['Bachelor of Arts','Bachelor of Business Administration','Bachelor of Fine Arts','Bachelor of Music','Bachelor of Science','Bachelor of Social Work','Associate of Arts','Associate of Science','Master of Accountancy','Master of Arts','Master of Business Administration','Master of Science','Certificate','Other'];
+const blank=()=>({name:'',phone:'',email:'',homeC:'',homeS:'',homeZ:'',hereC:'',hereS:'',hereZ:'',edu:[newEdu(),newEdu()],exp:[newJob()],lead:[newJob()],interests:''});
+/* "Macon, GA 31201" -> city, state, ZIP. Anything else is all city. */
+const where=t=>{const s=String(t).trim(),m=s.match(/^(.+?)(,?)\s*\b([A-Za-z]{2})\.?(?:\s+(\d{5}(?:-\d{4})?))?$/),st=m&&m[3].toUpperCase();return m&&STATES.includes(st)&&(m[2]||m[3]===st)?[m[1].trim(),st,m[4]||'']:[s,'','']};
+const job=(org,role,loc,sm,sy,em,ey,b)=>({org,role,city:where(loc)[0],st:where(loc)[1],sm,sy,em,ey,now:!em,b:b.map(x=>typeof x==='string'?newLine(x):newLine(x[1],x[0]))});
+const SAMPLE={name:'Jordan Avery',phone:'(555) 555-0142',email:'jordan.avery@example.com',homeC:'Macon',homeS:'GA',homeZ:'31201',hereC:'Athens',hereS:'GA',hereZ:'30605',
+edu:[{...newEdu(),school:'University of Georgia',college:'Example Honors College',city:'Athens',st:'GA',m:'December',y:'2028',majors:[newMajor('Bachelor of Arts','History'),newMajor('Bachelor of Science','Statistics')],gpa:'3.72',honors:"Dean's List\nSample Essay Prize",course:'Data Visualization\nSurvey Design\nPublic History'},
+{...newEdu(),school:'Example High School',city:'Macon',st:'GA',m:'June',y:'2024',gpa:'3.95',sat:'1310',honors:'Yearbook Editor Award'}],
 exp:[job('Example City Museum','Archive Assistant','Macon, GA','April','2025','July','2025',['Cataloged 300 donated photographs and wrote short captions for the public website','Answered visitor questions at the front desk on busy weekends',['h','Exhibit Projects:'],['p','River Towns photo exhibit'],['d','Chose 24 photographs and checked every date against newspaper records'],['d','Wrote wall labels that a fourth grader could read']]),
 job('Sample Coffee Co.','Barista','Macon, GA','March','2023','May','2024',['Trained four new baristas and wrote a one-page guide to the espresso machine','Counted supplies every Sunday and sent the weekly order'])],
 lead:[job('Campus Radio Club','Show Host','Athens, GA','January','2026','','',['Host a weekly one-hour local music show and interview student bands','Teach new volunteers how to run the sound board'])],
-interests:'Baking, Birdwatching, Chess, Jazz, Trivia'};
+interests:'Baking\nBirdwatching\nChess\nJazz\nTrivia'};
 
 /* ---------- what goes on the page, shared by the preview and the Word file ---------- */
 const clean=s=>String(s??'').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\ufffe\uffff]+/g,' ').replace(/[\u00ad\u200b\ufeff]/g,'').replace(/\u2010/g,'-').replace(/\u2012/g,'\u2013')
   .replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g,m=>m.length>1?m:'').replace(/ {2,}/g,' ').trim();
-const has=o=>Object.values(o).some(v=>Array.isArray(v)?v.some(x=>clean(x.t)):typeof v==='string'&&clean(v));
-const outOf4=g=>/^\d(\.\d+)?$/.test(g)?g+'/4.00':g;
+/* The form's small pieces, joined the way the resume prints them */
+const tidy=s=>clean(s).replace(/^[,;\s]+|[,;\s]+$/g,'');
+const place=(city,st,zip='')=>[[tidy(city),clean(st)].filter(Boolean).join(', '),tidy(zip)].filter(Boolean).join(' ');
+const items=s=>lines(String(s??'')).map(tidy).filter(Boolean).join(', ');
+const phone=s=>{const t=clean(s);let d=t.replace(/\D/g,'');if(/[^\d\s().+-]/.test(t)||t[0]==='+'&&d[0]!=='1')return t;if(d.length===11&&d[0]==='1')d=d.slice(1);return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:t};
+const gpa=e=>{const g=tidy(e.gpa),z=tidy(e.scale);return g&&z&&!g.includes('/')?g+'/'+z:g};
+const major=x=>[x.deg==='Other'?tidy(x.other):clean(x.deg),tidy(x.name)].filter(Boolean).join(' in ');
+/* has the student filled anything in? The GPA scale and line styles are preset, so they do not count */
+const has=o=>Object.entries(o).some(([k,v])=>k!=='scale'&&k!=='k'&&(Array.isArray(v)?v.some(has):typeof v==='string'&&clean(v)));
 const LINE={'':'bullet',h:'sub',p:'project',d:'detail'},BOLD={'':'',h:'b',p:'b',d:''};
 function build(s){
   const P=[],c=clean;
   if(c(s.name))P.push({k:'name',r:[[c(s.name),'b']]});
-  if(c(s.phone))P.push({k:'phone',r:[[c(s.phone),'']]});
-  if(c(s.home)||c(s.email)||c(s.here))P.push({k:'contact',r:[[c(s.home),'']],mid:c(s.email),right:c(s.here)},{k:'gap',r:[]});
+  if(c(s.phone))P.push({k:'phone',r:[[phone(s.phone),'']]});
+  const home=place(s.homeC,s.homeS,s.homeZ),here=place(s.hereC,s.hereS,s.hereZ);
+  if(home||c(s.email)||here)P.push({k:'contact',r:[[home,'']],mid:c(s.email),right:here},{k:'gap',r:[]});
   let first=true;const head=t=>{P.push({k:'head',first,r:[[t,'b']]});first=false};
   // "Name, title, place" with regular commas, skipping whatever is blank
   const list=(...parts)=>{const r=[];for(const [t,f] of parts)if(t){if(!r.length)r.push([t,f]);else if(f)r.push([', ',''],[t,f]);else r.push([', '+t,''])}return r};
@@ -101,19 +117,20 @@ function build(s){
   if(s.edu.some(has))head('EDUCATION');
   s.edu.forEach((e,i)=>{
     if(!has(e))return;
-    entry('edu.'+i,list([c(e.school),'b'],[c(e.college),'i'],[c(e.loc),'']),[e.m,e.y].filter(Boolean).join(' '));
-    for(const [l,v] of [[e.many?'Majors':'Major',c(e.major)],['GPA',outOf4(c(e.gpa))],['SAT',c(e.sat)],['Honors',c(e.honors)],['Relevant Coursework',c(e.course)]])if(v)P.push({k:'bullet',r:[[l,'b'],[': '+v,'']]});
+    entry('edu.'+i,list([tidy(e.school),'b'],[tidy(e.college),'i'],[place(e.city,e.st),'']),[e.m,e.y].filter(Boolean).join(' '));
+    const majors=e.majors.map(major).filter(Boolean);
+    for(const [l,v] of [[majors.length>1?'Majors':'Major',majors.join(', ')],['GPA',gpa(e)],['SAT',tidy(e.sat)],['Honors',items(e.honors)],['Relevant Coursework',items(e.course)]])if(v)P.push({k:'bullet',r:[[l,'b'],[': '+v,'']]});
   });
   for(const [t,key] of [['PROFESSIONAL EXPERIENCE','exp'],['LEADERSHIP & RELEVANT EXPERIENCE','lead']]){
     if(s[key].some(has))head(t);
     s[key].forEach((j,i)=>{
       if(!has(j))return;
       const a=[j.sm,j.sy].filter(Boolean).join(' '),z=j.now?'Present':[j.em,j.ey].filter(Boolean).join(' ');
-      entry(key+'.'+i,list([c(j.org),'b'],[c(j.role),'i'],[c(j.loc),'']),[a,z].filter(Boolean).join(' - '));
+      entry(key+'.'+i,list([tidy(j.org),'b'],[tidy(j.role),'i'],[place(j.city,j.st),'']),[a,z].filter(Boolean).join(' - '));
       for(const b of j.b)if(c(b.t))P.push({k:LINE[b.k],r:[[c(b.t),BOLD[b.k]]]});
     });
   }
-  if(c(s.interests)){head('INTERESTS');P.push({k:'text',r:[[c(s.interests),'']]})}
+  if(items(s.interests)){head('INTERESTS');P.push({k:'text',r:[[items(s.interests),'']]})}
   for(const p of P)p.r=p.r.filter(x=>x[0]);
   return P;
 }
@@ -254,22 +271,28 @@ const now=new Date().getFullYear(),YEARS=Array.from({length:22},(_,i)=>now+6-i);
 const date=(l,m,y,dis)=>`<div><span class="lab">${l}</span><div class="d">${sel(m,l+' month',MONTHS,dis)}${sel(y,l+' year',YEARS,dis)}</div></div>`;
 const tools=(p,i,n,t)=>`<div class="eh"><b data-t="${p}.${i}">${esc(t)}</b>${[['up','↑','Move up',i===0],['down','↓','Move down',i===n-1],['del','×','Remove',false]].map(([a,g,l,d])=>`<button type="button" class="i" data-a="${a}" data-l="${p}" data-i="${i}" aria-label="${l}: ${esc(t)}" title="${l}"${d?' disabled':''}>${g}</button>`).join('')}</div><p class="long" data-w="${p}.${i}"></p>`;
 const title=(p,i)=>{const o=get(p)[i];return clean(o.school??o.org)||(p==='edu'?'School ':p==='exp'?'Job ':'Activity ')+(i+1)};
-function eduForm(e,i){const p='edu.'+i;return `<div class="e">${tools('edu',i,S.edu.length,title('edu',i))}<div class="g">${F(p+'.school','School',i?'High school name':'University of Georgia')}${F(p+'.loc','City, state','Athens, GA')}${F(p+'.college','Honors college <small>optional</small>','Name of the honors college','w')}${date('Graduation',p+'.m',p+'.y')}${F(p+'.gpa','GPA <small>optional</small>','3.70/4.00','',`<span class="n" data-g="${p}.gpa"></span>`)}${F(p+'.major','Degree and major <small>college only</small>','Bachelor of Arts in History','w')}<label class="c w"><input type="checkbox" id="${id(p+'.many')}" data-p="${p}.many"${e.many?' checked':''}>I have more than one major</label>${F(p+'.sat','SAT <small>optional</small>','1310')}${F(p+'.honors','Honors <small>optional, separate with commas</small>','')}${F(p+'.course','Relevant Coursework <small>optional, separate with commas</small>','','w')}</div></div>`}
-function jobForm(l,j,i){const p=l+'.'+i,x=l==='exp';return `<div class="e">${tools(l,i,S[l].length,title(l,i))}<div class="g">${F(p+'.org',x?'Company':'Organization')}${F(p+'.role',x?'Job title':'Your role')}${F(p+'.loc','City, state','Athens, GA','w')}${date('Start',p+'.sm',p+'.sy')}${date('End',p+'.em',p+'.ey',j.now)}<label class="c w"><input type="checkbox" id="${id(p+'.now')}" data-p="${p}.now"${j.now?' checked':''}>I still do this (shows "Present")</label></div>
-<span class="lab">What you did <span class="n">Enter adds a bullet. You can paste several lines at once.</span></span>${j.b.map((b,k)=>{const q=p+'.b.'+k,on=more.has(j);return `<div class="b"><label class="s-${b.k||'b'}">${b.k&&!on?`<span class="n">${KINDS[b.k][0]}</span>`:`<span class="vh">${KINDS[b.k][0]} ${k+1}</span>`}<textarea rows="2" id="${id(q+'.t')}" data-p="${q}.t">${esc(b.t)}</textarea><span class="n" data-n="${q}"></span></label>${on?`<select class="ks" id="${id(q+'.k')}" data-p="${q}.k" aria-label="Style of line ${k+1}">${Object.keys(KINDS).map(x=>`<option value="${x}"${x===b.k?' selected':''}>${KINDS[x][0]}</option>`).join('')}</select>`:''}<button type="button" class="i" data-a="del" data-l="${p}.b" data-i="${k}" aria-label="Remove line ${k+1}" title="Remove line">×</button></div>`}).join('')}<div class="add row"><button type="button" data-a="add" data-l="${p}.b">Add bullet</button><button type="button" class="more" data-more="${p}" aria-expanded="${more.has(j)}">${more.has(j)?'Hide styles':'More styles'}</button></div>${more.has(j)?`<div class="ms"><p>Use the menu beside a line to change its style. Most resumes only need bullets.</p><dl>${Object.values(KINDS).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`:''}</div>`}
+const box=(p,l,ph='',cls='',mode='text')=>`<input id="${id(p)}" data-p="${p}" class="${cls}" value="${esc(get(p))}" placeholder="${esc(ph)}" aria-label="${l}" inputmode="${mode}">`;
+const spot=(l,city,st,zip)=>`<div class="w"><span class="lab">${l}</span><div class="d pl">${box(city,l+' city','City')}<div class="st">${sel(st,l+' state',STATES)}</div>${zip?box(zip,l+' ZIP','ZIP','zip','numeric'):''}</div></div>`;
+const L1=(p,l,ph='')=>`<label class="w">${l} <small>one per line</small><textarea rows="2" id="${id(p)}" data-p="${p}" placeholder="${esc(ph)}">${esc(get(p))}</textarea></label>`;
+const majorRow=(p,x,k,n)=>{const q=`${p}.majors.${k}`;return `<div class="d mj"><div class="d mf"><div class="dg">${sel(q+'.deg','Degree',DEGREES)}</div>${x.deg==='Other'?box(q+'.other','Name of degree','Name of degree'):''}${box(q+'.name','Major','Major')}</div>${n>1?`<button type="button" class="i" data-a="del" data-l="${p}.majors" data-i="${k}" aria-label="Remove major ${k+1}" title="Remove major">×</button>`:''}</div>`};
+function eduForm(e,i){const p='edu.'+i;return `<div class="e">${tools('edu',i,S.edu.length,title('edu',i))}<div class="g">${F(p+'.school','School',i?'High school name':'University of Georgia','w')}${spot('Location',p+'.city',p+'.st')}${F(p+'.college','Honors college <small>optional</small>','Name of the honors college','w')}
+<div class="w"><span class="lab">Degree and major <span class="n">college only</span></span>${e.majors.map((x,k)=>majorRow(p,x,k,e.majors.length)).join('')}<button type="button" class="add" data-a="add" data-l="${p}.majors">Add another major</button></div>
+${date('Graduation',p+'.m',p+'.y')}<div><span class="lab">GPA <span class="n">optional</span></span><div class="d gp">${box(p+'.gpa','GPA','3.70','','decimal')}<span>out of</span>${box(p+'.scale','GPA scale','4.00','','decimal')}</div></div>${F(p+'.sat','SAT <small>optional</small>','1310')}${L1(p+'.honors','Honors <small>optional,</small>')}${L1(p+'.course','Relevant Coursework <small>optional,</small>')}</div></div>`}
+function jobForm(l,j,i){const p=l+'.'+i,x=l==='exp';return `<div class="e">${tools(l,i,S[l].length,title(l,i))}<div class="g">${F(p+'.org',x?'Company':'Organization')}${F(p+'.role',x?'Job title':'Your role')}${spot('Location',p+'.city',p+'.st')}${date('Start',p+'.sm',p+'.sy')}${date('End',p+'.em',p+'.ey',j.now)}<label class="c w"><input type="checkbox" id="${id(p+'.now')}" data-p="${p}.now"${j.now?' checked':''}>I still do this (shows "Present")</label></div>
+<span class="lab">What you did <span class="n">Enter adds a bullet. You can paste several lines at once.</span></span>${j.b.map((b,k)=>{const q=p+'.b.'+k,on=more.has(j);return `<div class="b"><label class="s-${b.k||'b'}">${b.k&&!on?`<span class="n">${KINDS[b.k][0]}</span>`:`<span class="vh">${KINDS[b.k][0]} ${k+1}</span>`}<textarea rows="2" id="${id(q+'.t')}" data-p="${q}.t" data-line>${esc(b.t)}</textarea><span class="n" data-n="${q}"></span></label>${on?`<select class="ks" id="${id(q+'.k')}" data-p="${q}.k" aria-label="Style of line ${k+1}">${Object.keys(KINDS).map(x=>`<option value="${x}"${x===b.k?' selected':''}>${KINDS[x][0]}</option>`).join('')}</select>`:''}<button type="button" class="i" data-a="del" data-l="${p}.b" data-i="${k}" aria-label="Remove line ${k+1}" title="Remove line">×</button></div>`}).join('')}<div class="add row"><button type="button" data-a="add" data-l="${p}.b">Add bullet</button><button type="button" class="more" data-more="${p}" aria-expanded="${more.has(j)}">${more.has(j)?'Hide styles':'More styles'}</button></div>${more.has(j)?`<div class="ms"><p>Use the menu beside a line to change its style. Most resumes only need bullets.</p><dl>${Object.values(KINDS).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`:''}</div>`}
 const KINDS={'':['Bullet','A normal point about what you did.'],h:['Subheading','A bold line with no bullet. It introduces a group of projects.'],p:['Project title','A bold line with a small circle. It names one project.'],d:['Detail','A point with a small square, set further in. It goes under a project title.']};
 let more=new WeakSet(); // jobs whose style menus are open
 function draw(focus,caret){
-  $('form').innerHTML=`<fieldset><legend>Your details</legend><div class="g">${F('name','Full name','','w')}${F('phone','Phone','(555) 555-0100')}${F('email','Email','you@example.com')}${F('home','Hometown <small>city, state ZIP</small>','Macon, GA 31201')}${F('here','School address <small>city, state ZIP</small>','Athens, GA 30605')}</div></fieldset>
+  $('form').innerHTML=`<fieldset><legend>Your details</legend><div class="g">${F('name','Full name','','w')}${F('phone','Phone <small>just the digits</small>','5555550100')}${F('email','Email','you@example.com')}${spot('Hometown','homeC','homeS','homeZ')}${spot('School address','hereC','hereS','hereZ')}</div></fieldset>
 <fieldset><legend>Education</legend>${S.edu.map(eduForm).join('')}<button type="button" class="add" data-a="add" data-l="edu">Add school</button></fieldset>
 <fieldset><legend>Professional experience</legend>${S.exp.map((j,i)=>jobForm('exp',j,i)).join('')}<button type="button" class="add" data-a="add" data-l="exp">Add job</button></fieldset>
 <fieldset><legend>Leadership and relevant experience</legend>${S.lead.map((j,i)=>jobForm('lead',j,i)).join('')}<button type="button" class="add" data-a="add" data-l="lead">Add activity</button></fieldset>
-<fieldset><legend>Interests</legend><div class="g">${F('interests','Interests <small>separate with commas</small>','Baking, Chess, Photography','w')}</div></fieldset>`;
+<fieldset><legend>Interests</legend><div class="g">${L1('interests','Interests','Baking\nChess\nPhotography')}</div></fieldset>`;
   const f=focus&&(typeof focus==='string'?$(id(focus)):focus.map(q=>$('form').querySelector(q)).find(Boolean));
   if(f){f.focus();if(caret!=null)f.setSelectionRange(caret,caret)}
   show();
 }
-const empty=()=>!['name','phone','email','home','here','interests'].some(k=>clean(S[k]))&&![...S.edu,...S.exp,...S.lead].some(has);
+const empty=()=>!has(S);
 const each=(a,f)=>document.querySelectorAll(`[data-${a}]`).forEach(x=>{const t=f(x.dataset[a]);if(x.textContent!==t)x.textContent=t});
 function show(){
   const e=empty(),P=build(e?SAMPLE:S),o=layout(P),f=$('fit'),bad=e?[]:o.clash.map(i=>P[i]);
@@ -282,7 +305,7 @@ function show(){
     ...bad.map(p=>p.src?`"${p.r.map(r=>r[0]).join('').slice(0,50)}…" is too long to fit beside its date.`:'Your hometown, email and school address are too long to fit on one line.')].filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('');
   each('w',p=>bad.some(b=>b.src===p)?'Too long to fit beside its date. Try a shorter name, title or location.':'');
   each('n',p=>{const b=get(p),n=wrap([[clean(b.t),BOLD[b.k]]],10,R-MARK[LINE[b.k]].x).length;return n>1?`Takes ${n} lines on the page`:''});
-  each('g',p=>{const g=clean(get(p)),v=outOf4(g);return v!==g?`Prints as ${v}. Type the full score to change the scale.`:''});
+
   each('t',p=>title(...p.split('.').map((x,i)=>i?+x:x)));
   $('undo').disabled=!past.length;
 }
@@ -293,21 +316,27 @@ const lines=t=>t.split(/\r\n|[\r\n\u2028\u2029]/).map(x=>x.replace(/^\s*(?:[•�
 const split=(p,parts,tail)=>{const k=p.split('.').slice(0,-1),i=+k.pop(),l=k.join('.'),z=parts[parts.length-1];let s=get(l)[i].k;get(l).splice(i,1,...parts.map((t,n)=>newLine(t,n?s=NEXT[s]:s)));save();draw(`${l}.${i+parts.length-1}.t`,z.length-tail)};
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('form').addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(!p)return;$('msg').textContent='';
-  if(t.classList.contains('ks')){keep();set(p,t.value);save();draw(p);return}
+  if(t.classList.contains('ks')||/\.deg$/.test(p)){keep();set(p,t.value);save();draw(p);return}
   if(t.type==='checkbox'){keep();set(p,t.checked);save();draw(p);return}
-  if(t.tagName==='TEXTAREA'&&/[\r\n]/.test(t.value)){ // a line break that got past the handlers below (some phone keyboards, dropped text)
+  if(t.dataset.line!=null&&/[\r\n]/.test(t.value)){ // a line break that got past the handlers below (some phone keyboards, dropped text)
     keep();const a=t.value.split('\n');split(p,a.length===2?a:(a=>a.length?a:[''])(lines(t.value)),a.length===2?a[1].length:0);return}
   keep(p);set(p,t.value);save();show()});
-$('form').addEventListener('beforeinput',e=>{const t=e.target;if(t.tagName!=='TEXTAREA'||!/^insert(LineBreak|Paragraph)$/.test(e.inputType)||e.isComposing||!e.cancelable)return;
+$('form').addEventListener('beforeinput',e=>{const t=e.target;if(t.dataset.line==null||!/^insert(LineBreak|Paragraph)$/.test(e.inputType)||e.isComposing||!e.cancelable)return;
   e.preventDefault();keep();const z=t.value.slice(t.selectionEnd).trimStart();split(t.dataset.p,[t.value.slice(0,t.selectionStart).trimEnd(),z],z.length)});
-$('form').addEventListener('paste',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;
+/* On leaving a box: tidy the phone number, and move a state, ZIP or scale typed into the wrong box to its own */
+$('form').addEventListener('change',e=>{const p=e.target.dataset.p;if(!p)return;const v=get(p),put=(q,v)=>{set(q,v);$(id(q)).value=v};
+  if(p==='phone')put(p,phone(v));
+  else if(/(\.city|C)$/.test(p)){const [city,st,zip]=where(v),top=p.endsWith('C'),q=top?p.slice(0,-1)+'S':p.slice(0,-4)+'st';if(!st)return;put(p,city);put(q,st);if(top&&zip)put(p.slice(0,-1)+'Z',zip)}
+  else if(/\.gpa$/.test(p)&&/^[^/]+\/[^/]+$/.test(v)){const [g,z]=v.split('/');put(p,g.trim());put(p.slice(0,-3)+'scale',z.trim())}
+  else return;save();show()});
+$('form').addEventListener('paste',e=>{const t=e.target;if(t.dataset.line==null)return;
   const raw=e.clipboardData.getData('text'),a=lines(raw);if(!a.length||a.length===1&&a[0]===raw.trim()&&!/[\r\n]/.test(raw))return;
   e.preventDefault();keep();const z=t.value.slice(t.selectionEnd);a[0]=t.value.slice(0,t.selectionStart)+a[0];a[a.length-1]+=z;split(t.dataset.p,a,z.length)});
 $('form').addEventListener('click',e=>{const m=e.target.closest('[data-more]');
   if(m){const j=get(m.dataset.more);more.has(j)?more.delete(j):more.add(j);draw([`[data-more="${m.dataset.more}"]`]);return}
   const b=e.target.closest('[data-a]');if(!b)return;const {a,l}=b.dataset,i=+b.dataset.i,A=get(l),btn=(a,i)=>`[data-a="${a}"][data-l="${l}"]${i==null?'':`[data-i="${i}"]`}:not(:disabled)`;let f;
   keep();
-  if(a==='add'){A.push(l==='edu'?newEdu():l.endsWith('.b')?newLine():newJob());f=`${l}.${A.length-1}`+(l==='edu'?'.school':l.endsWith('.b')?'.t':'.org')}
+  if(a==='add'){A.push(l==='edu'?newEdu():l.endsWith('.majors')?newMajor():l.endsWith('.b')?newLine():newJob());f=`${l}.${A.length-1}`+(l==='edu'?'.school':l.endsWith('.majors')?'.deg':l.endsWith('.b')?'.t':'.org')}
   else if(a==='del'){A.splice(i,1);f=[btn('del',Math.min(i,A.length-1)),btn('add')]}
   else{const j=a==='up'?i-1:i+1;[A[i],A[j]]=[A[j],A[i]];f=[btn(a,j),btn(a==='up'?'down':'up',j)]}
   save();draw(f)});
@@ -322,10 +351,22 @@ $('dl').onclick=()=>{const m=$('msg');m.textContent='';
   catch{m.textContent='The file was not saved. Press Download to try again.'}
 };
 /* A saved draft is copied field by field, so a damaged one cannot break the page */
-function restore(v){
+/* Drafts from before the boxes were split up held "Macon, GA 31201", "3.9/4.00" and all majors as single texts */
+function upgrade(v){
+  v={...v};const txt=x=>typeof x==='string'&&x.trim();
+  for(const k of ['home','here'])if(txt(v[k]))[v[k+'C'],v[k+'S'],v[k+'Z']]=where(v[k]);
+  const each=(l,f)=>{if(Array.isArray(v[l]))v[l]=v[l].map(o=>{if(!o||typeof o!=='object')return o;o={...o};if(txt(o.loc))[o.city,o.st]=where(o.loc);f(o);return o})};
+  each('exp',()=>{});each('lead',()=>{});
+  each('edu',o=>{
+    if(txt(o.major))o.majors=(o.many?o.major.split(/, (?=(?:Bachelor|Master|Associate|Certificate|Minor)\b)/):[o.major]).flatMap((t,_,a)=>o.many&&a.length<2?t.split(', '):[t]).map(t=>{const d=DEGREES.find(d=>t.startsWith(d+' in ')||t.startsWith(d+', '));return d?newMajor(d,t.slice(d.length).replace(/^(, | in )/,'')):newMajor('',t)});
+    if(txt(o.gpa)&&typeof o.scale!=='string'){const m=o.gpa.trim().match(/^([^/]+)\/([^/]+)$/);if(m)[,o.gpa,o.scale]=m;else o.scale=/^\d(\.\d+)?$/.test(o.gpa.trim())?'4.00':''}
+  });
+  return v;
+}
+function restore(v){v=upgrade(v);
   const str=x=>typeof x==='string'?x:'',arr=x=>Array.isArray(x)?x.filter(o=>o&&typeof o==='object'):[];
   const line=x=>x&&typeof x==='object'?newLine(str(x.t),Object.hasOwn(LINE,x.k)?x.k:''):newLine(str(x)); // older drafts stored plain text
-  const like=(t,o)=>{for(const k in t)t[k]=k==='b'?(Array.isArray(o.b)?o.b.map(line):t.b):typeof t[k]==='boolean'?o[k]===true:str(o[k]);return t};
+  const like=(t,o)=>{for(const k in t)t[k]=k==='b'?(Array.isArray(o.b)?o.b.map(line):t.b):k==='majors'?(arr(o.majors).length?arr(o.majors).map(x=>newMajor(str(x.deg),str(x.name),str(x.other))):t.majors):k==='scale'&&!(k in o)?t.scale:typeof t[k]==='boolean'?o[k]===true:str(o[k]);return t};
   const s=blank();for(const k in s)if(typeof s[k]==='string')s[k]=str(v[k]);
   s.edu=arr(v.edu).map(o=>like(newEdu(),o));s.exp=arr(v.exp).map(o=>like(newJob(),o));s.lead=arr(v.lead).map(o=>like(newJob(),o));
   return s;
