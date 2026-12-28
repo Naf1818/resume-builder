@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Corsair resume builder</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Fill in a form and download a one-page Corsair-format resume as an editable Word document.">
+<!-- Blocks every network request from this page, so nothing a student types can be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ae0e2c'/%3E%3Cpath d='M4 5h8M4 8h8M4 11h5' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1b1516;--soft:#655b5d;--line:#d5cccd;--field:#fff;--red:#ae0e2c;--link:#ae0e2c;--desk:#e9e2e0}
+@media (prefers-color-scheme:dark){:root{--bg:#171314;--ink:#f5eeee;--soft:#b9adaf;--line:#4a4042;--field:#241e1f;--link:#ff8c9e;--desk:#2a2324}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--field);padding:8px 14px;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{background:var(--red);color:#fff;padding:24px max(4vw,16px)}
+header h1{font:700 clamp(32px,4vw,44px)/1.05 Garamond,Georgia,serif;margin:0 0 6px}
+header p{margin:0;max-width:68ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#form{padding:8px max(4vw,16px) 40px}
+#side{background:var(--desk);padding:20px clamp(16px,2.5vw,36px)}
+#stick{position:sticky;top:16px}
+fieldset{border:0;border-top:2px solid var(--ink);margin:28px 0 0;padding:0}
+legend{font:700 24px/1.2 Garamond,Georgia,serif;padding:0 12px 0 0}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.w{grid-column:1/-1}
+label,.lab{display:block;font-size:14px;font-weight:600}
+label small{font-weight:400;color:var(--soft);font-size:13px}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;min-height:44px;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);font-size:16px;font-weight:400}
+textarea{resize:vertical;field-sizing:content}
+.d{display:flex;gap:8px}
+.e{padding:16px 0;border-bottom:1px solid var(--line)}
+.eh{display:flex;align-items:center;gap:6px}.eh b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.i{width:44px;padding:0;flex:none}
+.b{display:flex;gap:6px;align-items:start;margin-top:6px}.b label{flex:1}.b textarea,.b button{margin-top:0}
+.n{font-size:13px;font-weight:400;color:var(--soft)}
+.long{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--link)}.long:empty{display:none}
+.c{display:flex;align-items:center;gap:8px;min-height:44px}.c input{width:20px;height:20px;accent-color:var(--red)}
+.add{margin-top:12px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.more{border-color:transparent;background:none;color:var(--link);font-size:14px;font-weight:400;text-decoration:underline}
+.s-p{padding-left:16px}.s-d{padding-left:32px}.s-h textarea,.s-p textarea{font-weight:700}
+.b .ks{width:118px;flex:none;margin-top:0;padding-inline:6px;font-size:14px}
+.ms{margin-top:8px;padding:10px 12px;border-left:3px solid var(--line);font-size:14px}.ms p{margin:0 0 6px}.ms dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.ms dt{font-weight:600}.ms dd{margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+#dl{background:var(--red);color:#fff;border-color:var(--red);padding-inline:22px}
+#fit{flex:1 1 180px;font-weight:600;font-size:15px}#fit.over{color:var(--link)}
+#msg{margin:0 0 8px;font-size:14px;font-weight:600}#msg:empty{display:none}
+#warn{margin:0 0 10px;padding-left:20px;font-size:14px}#warn:empty{display:none}
+#pages svg{display:block;width:100%;height:auto;max-width:max(420px,calc((100vh - 120px)*.7727));margin:0 auto 14px;background:#fff;box-shadow:0 2px 0 #0003;font-family:Garamond,"EB Garamond",Baskerville,"Times New Roman",serif;font-kerning:none;font-variant-ligatures:none}
+#tag{margin:0 0 10px;padding:8px 12px;font-size:14px;font-weight:600;border-left:4px solid var(--red);background:var(--bg)}#tag:empty{display:none}
+footer{padding:20px max(4vw,16px);font-size:14px;border-top:1px solid var(--line)}footer p{margin:0 0 6px;max-width:75ch}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#stick{position:static}
+#pages svg{max-width:680px}.bar{position:fixed;z-index:2;inset:auto 0 0;margin:0;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}#fit{flex:1 1 100%;font-size:14px}#dl{flex:1}footer{padding-bottom:140px}}
+@media(max-width:480px){.g{grid-template-columns:minmax(0,1fr)}.bar button{padding-inline:12px}}
+</style></head><body>
+<header><h1>Corsair resume builder</h1><p>Fill in the form and download a finished Word document. Everything you type stays in this browser.</p></header>
+<main><form id="form" autocomplete="off"></form>
+<section id="side" aria-label="Resume preview"><div id="stick">
+<div class="bar"><span id="fit" role="status"></span><button type="button" id="undo" disabled>Undo</button><button type="button" id="clear">Clear</button><button type="button" id="dl">Download Word file</button></div>
+<p id="msg" role="alert"></p><p id="tag"></p><ul id="warn"></ul><div id="pages"></div></div></section></main>
+<footer><p>Your draft is saved only in this browser. On a shared computer, press Clear and close this tab when you're done.</p><p>The document uses Garamond, which comes with Microsoft Word on Windows and Mac. Other apps and phones may swap the font and change the line breaks.</p><p>This is an unofficial student project. It is not affiliated with or endorsed by the University of Georgia or Corsair.</p></footer>
+<script>
+/* ---------- data ---------- */
+const MONTHS='January February March April May June July August September October November December'.split(' ');
+const KEY='corsair-resume-v1';
+const newEdu=()=>({school:'',college:'',loc:'',m:'',y:'',major:'',many:false,gpa:'',sat:'',honors:'',course:''});
+/* One line under a job. k is its style: '' bullet, h subheading, p project title, d detail */
+const newLine=(t='',k='')=>({t,k});
+const NEXT={'':'',h:'p',p:'d',d:'d'}; // the style of the line that Enter adds
+const newJob=()=>({org:'',role:'',loc:'',sm:'',sy:'',em:'',ey:'',now:false,b:[newLine(),newLine(),newLine()]});
+const blank=()=>({name:'',phone:'',email:'',home:'',here:'',edu:[newEdu(),newEdu()],exp:[newJob()],lead:[newJob()],interests:''});
+const job=(org,role,loc,sm,sy,em,ey,b)=>({org,role,loc,sm,sy,em,ey,now:!em,b:b.map(x=>typeof x==='string'?newLine(x):newLine(x[1],x[0]))});
+const SAMPLE={name:'Jordan Avery',phone:'(555) 555-0142',email:'jordan.avery@example.com',home:'Macon, GA 31201',here:'Athens, GA 30605',
+edu:[{...newEdu(),school:'University of Georgia',college:'Example Honors College',loc:'Athens, GA',m:'December',y:'2028',major:'Bachelor of Arts in History, Bachelor of Science in Statistics',many:true,gpa:'3.72/4.00',honors:"Dean's List, Sample Essay Prize",course:'Data Visualization, Survey Design, Public History'},
+{...newEdu(),school:'Example High School',loc:'Macon, GA',m:'June',y:'2024',gpa:'3.95/4.00',sat:'1310',honors:'Yearbook Editor Award'}],
+exp:[job('Example City Museum','Archive Assistant','Macon, GA','April','2025','July','2025',['Cataloged 300 donated photographs and wrote short captions for the public website','Answered visitor questions at the front desk on busy weekends',['h','Exhibit Projects:'],['p','River Towns photo exhibit'],['d','Chose 24 photographs and checked every date against newspaper records'],['d','Wrote wall labels that a fourth grader could read']]),
+job('Sample Coffee Co.','Barista','Macon, GA','March','2023','May','2024',['Trained four new baristas and wrote a one-page guide to the espresso machine','Counted supplies every Sunday and sent the weekly order'])],
+lead:[job('Campus Radio Club','Show Host','Athens, GA','January','2026','','',['Host a weekly one-hour local music show and interview student bands','Teach new volunteers how to run the sound board'])],
+interests:'Baking, Birdwatching, Chess, Jazz, Trivia'};
+
+/* ---------- what goes on the page, shared by the preview and the Word file ---------- */
+const clean=s=>String(s??'').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\ufffe\uffff]+/g,' ').replace(/[\u00ad\u200b\ufeff]/g,'').replace(/\u2010/g,'-').replace(/\u2012/g,'\u2013')
+  .replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g,m=>m.length>1?m:'').replace(/ {2,}/g,' ').trim();
+const has=o=>Object.values(o).some(v=>Array.isArray(v)?v.some(x=>clean(x.t)):typeof v==='string'&&clean(v));
+const outOf4=g=>/^\d(\.\d+)?$/.test(g)?g+'/4.00':g;
+const LINE={'':'bullet',h:'sub',p:'project',d:'detail'},BOLD={'':'',h:'b',p:'b',d:''};
+function build(s){
+  const P=[],c=clean;
+  if(c(s.name))P.push({k:'name',r:[[c(s.name),'b']]});
+  if(c(s.phone))P.push({k:'phone',r:[[c(s.phone),'']]});
+  if(c(s.home)||c(s.email)||c(s.here))P.push({k:'contact',r:[[c(s.home),'']],mid:c(s.email),right:c(s.here)},{k:'gap',r:[]});
+  let first=true;const head=t=>{P.push({k:'head',first,r:[[t,'b']]});first=false};
+  // "Name, title, place" with regular commas, skipping whatever is blank
+  const list=(...parts)=>{const r=[];for(const [t,f] of parts)if(t){if(!r.length)r.push([t,f]);else if(f)r.push([', ',''],[t,f]);else r.push([', '+t,''])}return r};
+  // an entry with only bullets filled in gets no empty line above them
+  const entry=(src,r,right)=>{if(right||r.some(x=>x[0]))P.push({k:'entry',src,r,right})};
+  if(s.edu.some(has))head('EDUCATION');
+  s.edu.forEach((e,i)=>{
+    if(!has(e))return;
+    entry('edu.'+i,list([c(e.school),'b'],[c(e.college),'i'],[c(e.loc),'']),[e.m,e.y].filter(Boolean).join(' '));
+    for(const [l,v] of [[e.many?'Majors':'Major',c(e.major)],['GPA',outOf4(c(e.gpa))],['SAT',c(e.sat)],['Honors',c(e.honors)],['Relevant Coursework',c(e.course)]])if(v)P.push({k:'bullet',r:[[l,'b'],[': '+v,'']]});
+  });
+  for(const [t,key] of [['PROFESSIONAL EXPERIENCE','exp'],['LEADERSHIP & RELEVANT EXPERIENCE','lead']]){
+    if(s[key].some(has))head(t);
+    s[key].forEach((j,i)=>{
+      if(!has(j))return;
+      const a=[j.sm,j.sy].filter(Boolean).join(' '),z=j.now?'Present':[j.em,j.ey].filter(Boolean).join(' ');
+      entry(key+'.'+i,list([c(j.org),'b'],[c(j.role),'i'],[c(j.loc),'']),[a,z].filter(Boolean).join(' - '));
+      for(const b of j.b)if(c(b.t))P.push({k:LINE[b.k],r:[[c(b.t),BOLD[b.k]]]});
+    });
+  }
+  if(c(s.interests)){head('INTERESTS');P.push({k:'text',r:[[c(s.interests),'']]})}
+  for(const p of P)p.r=p.r.filter(x=>x[0]);
+  return P;
+}
+
+/* ---------- Garamond letter widths, measured from the Windows Garamond fonts ----------
+   Units: 1/2048 of the type size. Order: U+0020-007E, U+00A0-017F, then the characters in MORE.
+   '' is regular, b is bold, i is italic. */
+const MORE='\u2013\u2014\u2018\u2019\u201a\u201c\u201d\u201e\u2020\u2021\u2022\u2026\u2030\u2039\u203a\u20ac\u2122\u2212';
+const W={'':[512,448,832,1365,917,1685,1493,363,597,597,875,1365,448,640,448,1024,960,960,960,960,960,960,960,960,960,960,448,448,1365,1365,1365,747,1877,1387,1259,1301,1579,1344,1152,1579,1557,725,683,1515,1173,1707,1579,1600,1152,1579,1280,981,1259,1451,1387,1813,1429,1344,1344,555,1024,555,1024,1024,683,832,1045,853,1024,853,661,917,1045,469,469,960,469,1579,1045,1045,1045,1003,683,747,597,1003,960,1365,939,853,875,981,1024,981,1365,512,448,853,1173,1387,1344,1024,875,683,1557,533,747,1365,640,1557,1024,811,1365,640,640,683,1024,917,683,683,640,683,747,1664,1664,1685,747,1387,1387,1387,1387,1387,1387,1749,1301,1344,1344,1344,1344,725,725,725,725,1579,1579,1600,1600,1600,1600,1600,1365,1600,1451,1451,1451,1451,1344,1152,1024,832,832,832,832,832,832,1195,853,853,853,853,853,469,469,469,469,1067,1045,1045,1045,1045,1045,1045,1124,1045,1003,1003,1003,1003,853,1045,853,1387,832,1387,832,1365,832,1301,853,1301,853,1301,853,1301,853,1579,1323,1579,1024,1344,853,1344,853,1344,853,1344,853,1344,853,1579,917,1579,917,1579,917,1579,917,1557,1045,1557,1045,725,469,725,469,725,469,725,469,725,469,1408,981,683,469,1515,960,960,1173,469,1173,469,1173,768,1173,671,1237,640,1579,1045,1579,1045,1579,1045,1365,1535,968,1600,1045,1600,1045,1600,1045,1920,1429,1280,683,1280,683,1280,683,981,747,981,747,981,747,981,747,1259,597,1259,1024,1259,597,1451,1003,1451,1003,1451,1003,1451,1003,1451,1003,1451,1003,1813,1365,1344,853,1344,1344,875,1344,875,1344,875,639,1024,2048,448,448,448,917,917,917,875,875,725,2048,2091,405,405,960,2005,1365],
+b:[512,533,1131,1365,960,1707,1643,576,725,725,1003,1365,533,683,533,1131,960,811,960,960,960,960,960,960,960,960,533,533,1365,1365,1365,853,1899,1344,1387,1387,1600,1451,1259,1493,1771,811,768,1387,1301,1877,1728,1621,1259,1621,1429,1045,1408,1557,1365,1835,1408,1344,1365,747,1131,747,1195,1024,683,981,1131,960,1131,960,619,1109,1131,576,533,1088,533,1728,1131,1067,1131,1131,704,853,640,1131,939,1451,1024,960,960,811,1109,811,1365,512,533,960,1387,1408,1344,1109,1024,683,1536,619,939,1365,683,1536,1024,811,1365,640,640,683,939,1109,683,683,640,683,939,1707,1707,1707,853,1344,1344,1344,1344,1344,1344,1877,1387,1451,1451,1451,1451,811,811,811,811,1600,1728,1621,1621,1621,1621,1621,1365,1621,1557,1557,1557,1557,1344,1259,1109,981,981,981,981,981,981,1429,960,960,960,960,960,576,576,576,576,1067,1131,1067,1067,1067,1067,1067,1365,1067,1131,1131,1131,1131,960,1131,960,1344,981,1344,981,1344,981,1387,960,1387,960,1387,960,1387,960,1600,1536,1600,1131,1451,960,1451,960,1451,960,1451,960,1451,960,1493,1109,1493,1109,1493,1109,1493,1109,1771,1131,1771,1131,811,576,811,576,811,576,811,576,811,576,1579,1173,768,533,1387,1088,1025,1301,533,1301,533,1301,939,1301,832,1280,661,1728,1131,1728,1131,1728,1131,1600,1609,1173,1621,1067,1621,1067,1621,1067,2027,1493,1429,704,1429,704,1429,704,1045,853,1045,853,1045,853,1045,853,1408,640,1408,1024,1408,640,1557,1131,1557,1131,1557,1131,1557,1131,1557,1131,1557,1131,1835,1451,1344,960,1344,1365,960,1365,960,1365,960,619,1024,2048,512,512,512,1003,1003,1003,1024,1024,725,2048,2112,576,576,960,2048,1365],
+i:[512,448,853,1365,896,1536,1856,448,555,555,875,1365,448,533,448,1024,960,960,960,960,960,960,960,960,960,960,448,448,1365,1365,1365,747,1877,1557,1152,1280,1493,1408,1173,1451,1579,661,661,1216,1301,1685,1600,1387,1088,1408,1280,1024,1195,1472,1643,1813,1515,1323,1237,619,1024,619,1024,1024,683,832,832,555,832,597,448,661,853,469,427,1067,448,1280,875,725,832,875,619,597,512,875,704,1088,1024,683,853,981,1024,981,1365,512,448,619,1280,1387,1280,1024,896,683,1557,533,789,1365,533,1557,1024,811,1365,576,576,683,1024,917,683,683,576,469,789,1515,1515,1515,747,1557,1557,1557,1557,1557,1557,1813,1280,1408,1408,1408,1408,661,661,661,661,1557,1600,1387,1387,1387,1387,1387,1365,1387,1472,1472,1472,1472,1323,1131,853,832,832,832,832,832,832,1003,555,597,597,597,597,469,469,469,469,811,875,725,725,725,725,725,1365,725,875,875,875,875,683,832,683,1557,832,1557,832,1557,832,1280,555,1280,555,1280,555,1280,555,1493,960,1557,832,1408,597,1408,597,1408,597,1408,597,1408,597,1451,661,1451,661,1451,661,1451,661,1579,853,1579,853,661,469,661,469,661,469,661,469,661,469,1322,939,661,427,1216,1067,1007,1301,448,1301,448,1301,597,1301,661,1280,640,1600,875,1600,875,1600,875,1323,1356,830,1387,725,1387,725,1387,725,2005,939,1280,619,1280,619,1280,619,1024,597,1024,597,1024,597,1024,597,1195,512,1195,768,1194,512,1472,875,1472,875,1472,875,1472,875,1472,875,1472,875,1813,1088,1323,683,1323,1237,853,1237,853,1237,853,448,1024,2048,448,448,448,853,853,853,896,853,725,2048,1856,491,491,960,2005,1365]};
+const cw=(ch,f)=>{if(ch==='\u2011')ch='-';const n=ch.codePointAt(0),m=MORE.indexOf(ch),i=n>31&&n<127?n-32:n>159&&n<384?n-65:m>=0?319+m:-1;return i>=0&&W[f][i]>=0?W[f][i]:W[f][78]}; // unknown letters count as "n"
+const width=(t,f,z)=>[...t].reduce((a,ch)=>a+cw(ch,f),0)*z/2048;
+
+/* ---------- page layout for the preview (points) ---------- */
+const L=43.2,R=568.8,TOP=38.4,BOT=756,ASC=.862,DES=.263,GAP=6;
+/* where the text and the mark of each bullet style sit, and the height above the baseline that the mark needs */
+const MARK={bullet:{x:79.2,at:61.2,m:'\u25cf',up:9.52},sub:{x:79.2},project:{x:115.2,at:97.2,m:'o'},detail:{x:151.2,at:133.2,m:'\u25aa',up:9.52}};
+const long=l=>l.reduce((a,[t,f,z])=>a+width(t,f,z),0);
+function wrap(runs,z,max){
+  const words=[];let glue=false;
+  for(const [t,f] of runs)for(const tok of t.match(/ +|[^ \-\u2013\u2014]*[\-\u2013\u2014]+|[^ \-\u2013\u2014]+/g)||[]){
+    if(tok[0]===' '){words.push([[tok,f]]);glue=false}
+    else{if(glue)words[words.length-1].push([tok,f]);else words.push([[tok,f]]);glue=!/[\-\u2013\u2014]$/.test(tok)}}
+  const lines=[[]];let x=0;
+  const put=(t,f,n)=>{const l=lines[lines.length-1],q=l[l.length-1];if(q&&q[1]===f)q[0]+=t;else l.push([t,f]);x+=n};
+  for(const w of words){const n=w.reduce((a,[t,f])=>a+width(t,f,z),0),sp=w[0][0][0]===' ';
+    if(!sp&&x&&x+n>max+.01){lines.push([]);x=0}
+    if(sp&&!x&&lines.length>1)continue;
+    if(!sp&&n>max)for(const [t,f] of w)for(const ch of t){const m=width(ch,f,z);if(x&&x+m>max){lines.push([]);x=0}put(ch,f,m)} // one word wider than the page
+    else for(const [t,f] of w)put(t,f,width(t,f,z))}
+  return lines;
+}
+function layout(P){
+  const pages=[{t:[],r:[]}];let y=TOP,used=0;const clash=[];
+  const page=()=>pages[pages.length-1];
+  const put=(l,x,base,z)=>{for(const [t,f] of l){const n=width(t,f,z);if(t.trim())page().t.push([t,f,x,base,z,n]);x+=n}};
+  P.forEach((p,i)=>{
+    const z=p.k==='name'?16:p.k==='gap'?1:10,bul=MARK[p.k],mid=p.k==='name'||p.k==='phone',x0=bul?bul.x:L,max=R-x0;
+    const size=l=>long(l.map(([t,f])=>[t,f,z]));
+    const rows=wrap(p.r,z,max).map(l=>[[l,mid?306-size(l.map(([t,f],n)=>n===l.length-1?[t.trimEnd(),f]:[t,f]))/2:x0]]);
+    const last=rows[rows.length-1],end=x0+size(last[0][0]);
+    if(p.k==='contact'){
+      const m=width(p.mid,'',z),r=width(p.right,'',z),mx=Math.max(306-m/2,end),rx=Math.max(R-r,m?mx+m:end);
+      if(m)last.push([[[p.mid,'']],mx]);if(r)last.push([[[p.right,'']],rx]);
+      if(rows.length>1||m&&(end>L&&end+GAP>306-m/2||r&&306+m/2+GAP>R-r)||!m&&r&&end+GAP>R-r)clash.push(i);
+    }else if(p.right){
+      // like Word: the part of the date that does not fit moves to the next line (all of it stays right-aligned)
+      const d=p.right.split(' ');let k=d.length;while(k&&end+width(d.slice(0,k).join(' '),'',z)>R+.01)k--;
+      const a=d.slice(0,k).join(' '),b=d.slice(k).join(' ');
+      if(a)last.push([[[a,'']],R-width(a,'',z)]);if(b)rows.push([[[[b,'']],k?L:R-width(b,'',z)]]);
+      if(rows.length>1||end+width(p.right,'',z)+GAP>R)clash.push(i);
+    }
+    const asc=n=>bul&&bul.up&&!n?bul.up:ASC*z,h=n=>asc(n)+DES*z;
+    for(let n=0;n<rows.length;){
+      let fit=0,yy=y;while(n+fit<rows.length&&yy+h(n+fit)<=BOT+.01)yy+=h(n+fit++);
+      const left=rows.length-n;
+      if(fit<left){ // like Word: never leave one line of a paragraph alone on a page
+        if(left-fit<2)fit=left-2;if(!n&&fit<2)fit=0;fit=Math.max(fit,0);if(!fit&&y===TOP)fit=1}
+      for(let e=n+fit;n<e;n++){
+        const base=y+asc(n);for(const [l,x] of rows[n])put(l,x,base,z);
+        if(bul&&bul.m&&!n)page().t.push([bul.m,'m',bul.at,base,z,6]);
+        y+=h(n);used+=h(n)}
+      if(n<rows.length){pages.push({t:[],r:[]});y=TOP}
+    }
+    if(p.k==='contact'||p.k==='head'){const s=p.k==='head'&&!p.first?1:0;page().r.push(y+s);y+=s+.5;used+=s+.5}
+  });
+  return {pages,room:BOT-TOP-used,clash,y};
+}
+
+/* ---------- Word file ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const run=(t,f)=>t?`<w:r>${f?`<w:rPr><w:${f}/><w:${f}Cs/></w:rPr>`:''}${t.split('\u2011').map(x=>x&&`<w:t xml:space="preserve">${esc(x)}</w:t>`).join('<w:noBreakHyphen/>')}</w:r>`:'';
+const STYLE={name:'ResumeName',phone:'ResumePhone',contact:'ResumeContact',gap:'ResumeGap',head:'ResumeSection',entry:'ResumeEntry',bullet:'ResumeBullet',sub:'ResumeSubheading',project:'ResumeProject',detail:'ResumeDetail',text:'Normal'};
+const tab='<w:r><w:tab/></w:r>';
+function para(p){
+  const bdr=p.first?'<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="0" w:color="auto"/></w:pBdr>':'';
+  const plain=/^(name|head|sub|project)$/.test(p.k); // the style is already bold
+  let r=p.r.map(([t,f])=>run(t,plain?'':f)).join('');
+  if(p.k==='contact')r+=(p.mid||p.right?tab+run(p.mid,''):'')+(p.right?tab+run(p.right,''):'');
+  else if(p.right)r+=tab+run(p.right,'');
+  return `<w:p><w:pPr><w:pStyle w:val="${STYLE[p.k]}"/>${bdr}</w:pPr>${r}</w:p>`;
+}
+const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const pst=(id,name,ppr,rpr)=>`<w:style w:type="paragraph" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr>${ppr}</w:pPr>${rpr?`<w:rPr>${rpr}</w:rPr>`:''}</w:style>`;
+const level=(n,style,mark,font,left)=>`<w:lvl w:ilvl="${n}"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:pStyle w:val="${style}"/><w:lvlText w:val="${mark}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="${left}" w:hanging="360"/></w:pPr><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:eastAsia="${font}" w:cs="${font}" w:hint="default"/><w:b w:val="0"/><w:i w:val="0"/></w:rPr></w:lvl>`;
+const bullet=(id,name,n,left,rpr)=>pst(id,name,`<w:numPr><w:ilvl w:val="${n}"/><w:numId w:val="1"/></w:numPr><w:ind w:left="${left}" w:hanging="360"/>`,rpr);
+const rule=s=>`<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="${s}" w:color="auto"/></w:pBdr>`;
+function files(s){
+  const pk='http://schemas.openxmlformats.org/package/2006/',od='http://schemas.openxmlformats.org/officeDocument/2006/relationships/',ct='application/vnd.openxmlformats-officedocument.wordprocessingml.';
+  return {
+'[Content_Types].xml':X+`<Types xmlns="${pk}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${ct}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${ct}styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${ct}numbering+xml"/><Override PartName="/word/settings.xml" ContentType="${ct}settings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`,
+'_rels/.rels':X+`<Relationships xmlns="${pk}relationships"><Relationship Id="rId1" Type="${od}officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="${pk}relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`,
+'word/_rels/document.xml.rels':X+`<Relationships xmlns="${pk}relationships"><Relationship Id="rId1" Type="${od}styles" Target="styles.xml"/><Relationship Id="rId2" Type="${od}numbering" Target="numbering.xml"/><Relationship Id="rId3" Type="${od}settings" Target="settings.xml"/></Relationships>`,
+'docProps/core.xml':X+`<cp:coreProperties xmlns:cp="${pk}metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${esc(clean(s.name))} Resume</dc:title><dc:creator>${esc(clean(s.name))}</dc:creator></cp:coreProperties>`,
+'word/settings.xml':X+`<w:settings ${NS}><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`,
+'word/numbering.xml':X+`<w:numbering ${NS}><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/>${level(0,'ResumeBullet','\u25cf','Calibri',720)+level(1,'ResumeProject','o','Courier New',1440)+level(2,'ResumeDetail','\u25aa','Calibri',2160)}</w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`,
+'word/styles.xml':X+`<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Garamond" w:hAnsi="Garamond" w:eastAsia="Garamond" w:cs="Times New Roman"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>`
++pst('ResumeName','Resume Name','<w:jc w:val="center"/>','<w:b/><w:bCs/><w:sz w:val="32"/><w:szCs w:val="32"/>')
++pst('ResumePhone','Resume Phone','<w:jc w:val="center"/>')
++pst('ResumeContact','Resume Contact',rule(0)+'<w:tabs><w:tab w:val="center" w:pos="5256"/><w:tab w:val="right" w:pos="10512"/></w:tabs>')
++pst('ResumeGap','Resume Gap','','<w:sz w:val="2"/><w:szCs w:val="2"/>')
++pst('ResumeSection','Resume Section',rule(1)+'<w:outlineLvl w:val="0"/>','<w:b/><w:bCs/>')
++pst('ResumeEntry','Resume Entry','<w:tabs><w:tab w:val="right" w:pos="10512"/></w:tabs>')
++bullet('ResumeBullet','Resume Bullet',0,720)
++pst('ResumeSubheading','Resume Subheading','<w:ind w:left="720"/>','<w:b/><w:bCs/>')
++bullet('ResumeProject','Resume Project',1,1440,'<w:b/><w:bCs/>')
++bullet('ResumeDetail','Resume Detail',2,2160)
++`</w:styles>`,
+'word/document.xml':X+`<w:document ${NS}><w:body>${build(s).map(para).join('')}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="768" w:right="864" w:bottom="720" w:left="864" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>`};
+}
+function zip(map){ // plain uncompressed ZIP
+  const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n>>>0});
+  const enc=new TextEncoder(),out=[],dir=[];let off=0;
+  for(const [name,text] of Object.entries(map)){
+    const n=enc.encode(name),d=enc.encode(text);let c=~0;for(const b of d)c=T[(c^b)&255]^c>>>8;c=~c>>>0;
+    const mk=(len,sig)=>{const v=new DataView(new ArrayBuffer(len));v.setUint32(0,sig,true);return v};
+    const common=(v,o)=>{v.setUint16(o,20,true);v.setUint16(o+2,0x800,true);v.setUint16(o+8,0x5c21,true);v.setUint32(o+10,c,true);v.setUint32(o+14,d.length,true);v.setUint32(o+18,d.length,true);v.setUint16(o+22,n.length,true)};
+    const h=mk(30,0x04034b50);common(h,4);out.push(h,n,d);
+    const q=mk(46,0x02014b50);q.setUint16(4,20,true);common(q,6);q.setUint32(42,off,true);dir.push(q,n);
+    off+=30+n.length+d.length;
+  }
+  const size=dir.reduce((a,x)=>a+x.byteLength,0),k=Object.keys(map).length,e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,k,true);e.setUint16(10,k,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+  return new Blob([...out,...dir,e],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+
+/* ---------- form ---------- */
+const $=i=>document.getElementById(i);
+let S=blank(),typing='',typedAt=0;const past=[];
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
+const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
+const id=p=>'f-'+p.replace(/\./g,'-');
+const F=(p,l,ph='',cls='',note='')=>`<label class="${cls}">${l}<input id="${id(p)}" data-p="${p}" value="${esc(get(p))}" placeholder="${esc(ph)}">${note}</label>`;
+const sel=(p,l,opts,dis)=>{const v=get(p);if(v&&!opts.map(String).includes(v))opts=[v,...opts];return `<select id="${id(p)}" data-p="${p}" aria-label="${l}"${dis?' disabled':''}><option value="">${l.split(' ').pop().replace(/^./,m=>m.toUpperCase())}</option>${opts.map(o=>`<option${String(o)===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`};
+const now=new Date().getFullYear(),YEARS=Array.from({length:22},(_,i)=>now+6-i);
+const date=(l,m,y,dis)=>`<div><span class="lab">${l}</span><div class="d">${sel(m,l+' month',MONTHS,dis)}${sel(y,l+' year',YEARS,dis)}</div></div>`;
+const tools=(p,i,n,t)=>`<div class="eh"><b data-t="${p}.${i}">${esc(t)}</b>${[['up','↑','Move up',i===0],['down','↓','Move down',i===n-1],['del','×','Remove',false]].map(([a,g,l,d])=>`<button type="button" class="i" data-a="${a}" data-l="${p}" data-i="${i}" aria-label="${l}: ${esc(t)}" title="${l}"${d?' disabled':''}>${g}</button>`).join('')}</div><p class="long" data-w="${p}.${i}"></p>`;
+const title=(p,i)=>{const o=get(p)[i];return clean(o.school??o.org)||(p==='edu'?'School ':p==='exp'?'Job ':'Activity ')+(i+1)};
+function eduForm(e,i){const p='edu.'+i;return `<div class="e">${tools('edu',i,S.edu.length,title('edu',i))}<div class="g">${F(p+'.school','School',i?'High school name':'University of Georgia')}${F(p+'.loc','City, state','Athens, GA')}${F(p+'.college','Honors college <small>optional</small>','Name of the honors college','w')}${date('Graduation',p+'.m',p+'.y')}${F(p+'.gpa','GPA <small>optional</small>','3.70/4.00','',`<span class="n" data-g="${p}.gpa"></span>`)}${F(p+'.major','Degree and major <small>college only</small>','Bachelor of Arts in History','w')}<label class="c w"><input type="checkbox" id="${id(p+'.many')}" data-p="${p}.many"${e.many?' checked':''}>I have more than one major</label>${F(p+'.sat','SAT <small>optional</small>','1310')}${F(p+'.honors','Honors <small>optional, separate with commas</small>','')}${F(p+'.course','Relevant Coursework <small>optional, separate with commas</small>','','w')}</div></div>`}
+function jobForm(l,j,i){const p=l+'.'+i,x=l==='exp';return `<div class="e">${tools(l,i,S[l].length,title(l,i))}<div class="g">${F(p+'.org',x?'Company':'Organization')}${F(p+'.role',x?'Job title':'Your role')}${F(p+'.loc','City, state','Athens, GA','w')}${date('Start',p+'.sm',p+'.sy')}${date('End',p+'.em',p+'.ey',j.now)}<label class="c w"><input type="checkbox" id="${id(p+'.now')}" data-p="${p}.now"${j.now?' checked':''}>I still do this (shows "Present")</label></div>
+<span class="lab">What you did <span class="n">Enter adds a bullet. You can paste several lines at once.</span></span>${j.b.map((b,k)=>{const q=p+'.b.'+k,on=more.has(j);return `<div class="b"><label class="s-${b.k||'b'}">${b.k&&!on?`<span class="n">${KINDS[b.k][0]}</span>`:`<span class="vh">${KINDS[b.k][0]} ${k+1}</span>`}<textarea rows="2" id="${id(q+'.t')}" data-p="${q}.t">${esc(b.t)}</textarea><span class="n" data-n="${q}"></span></label>${on?`<select class="ks" id="${id(q+'.k')}" data-p="${q}.k" aria-label="Style of line ${k+1}">${Object.keys(KINDS).map(x=>`<option value="${x}"${x===b.k?' selected':''}>${KINDS[x][0]}</option>`).join('')}</select>`:''}<button type="button" class="i" data-a="del" data-l="${p}.b" data-i="${k}" aria-label="Remove line ${k+1}" title="Remove line">×</button></div>`}).join('')}<div class="add row"><button type="button" data-a="add" data-l="${p}.b">Add bullet</button><button type="button" class="more" data-more="${p}" aria-expanded="${more.has(j)}">${more.has(j)?'Hide styles':'More styles'}</button></div>${more.has(j)?`<div class="ms"><p>Use the menu beside a line to change its style. Most resumes only need bullets.</p><dl>${Object.values(KINDS).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`:''}</div>`}
+const KINDS={'':['Bullet','A normal point about what you did.'],h:['Subheading','A bold line with no bullet. It introduces a group of projects.'],p:['Project title','A bold line with a small circle. It names one project.'],d:['Detail','A point with a small square, set further in. It goes under a project title.']};
+let more=new WeakSet(); // jobs whose style menus are open
+function draw(focus,caret){
+  $('form').innerHTML=`<fieldset><legend>Your details</legend><div class="g">${F('name','Full name','','w')}${F('phone','Phone','(555) 555-0100')}${F('email','Email','you@example.com')}${F('home','Hometown <small>city, state ZIP</small>','Macon, GA 31201')}${F('here','School address <small>city, state ZIP</small>','Athens, GA 30605')}</div></fieldset>
+<fieldset><legend>Education</legend>${S.edu.map(eduForm).join('')}<button type="button" class="add" data-a="add" data-l="edu">Add school</button></fieldset>
+<fieldset><legend>Professional experience</legend>${S.exp.map((j,i)=>jobForm('exp',j,i)).join('')}<button type="button" class="add" data-a="add" data-l="exp">Add job</button></fieldset>
+<fieldset><legend>Leadership and relevant experience</legend>${S.lead.map((j,i)=>jobForm('lead',j,i)).join('')}<button type="button" class="add" data-a="add" data-l="lead">Add activity</button></fieldset>
+<fieldset><legend>Interests</legend><div class="g">${F('interests','Interests <small>separate with commas</small>','Baking, Chess, Photography','w')}</div></fieldset>`;
+  const f=focus&&(typeof focus==='string'?$(id(focus)):focus.map(q=>$('form').querySelector(q)).find(Boolean));
+  if(f){f.focus();if(caret!=null)f.setSelectionRange(caret,caret)}
+  show();
+}
+const empty=()=>!['name','phone','email','home','here','interests'].some(k=>clean(S[k]))&&![...S.edu,...S.exp,...S.lead].some(has);
+const each=(a,f)=>document.querySelectorAll(`[data-${a}]`).forEach(x=>{const t=f(x.dataset[a]);if(x.textContent!==t)x.textContent=t});
+function show(){
+  const e=empty(),P=build(e?SAMPLE:S),o=layout(P),f=$('fit'),bad=e?[]:o.clash.map(i=>P[i]);
+  $('tag').textContent=e?'SAMPLE: made-up details. This switches to your resume when you start typing.':'';
+  $('pages').innerHTML=o.pages.map((g,i)=>`<svg viewBox="0 0 612 792" role="img" aria-label="${e?'Sample resume':'Resume'} preview, page ${i+1}">${g.r.map(y=>`<rect x="41.76" y="${y}" width="528.58" height=".5" fill="#000"/>`).join('')}${g.t.map(([t,s,x,y,z,n])=>s==='m'?t==='o'?`<text x="${x}" y="${y}" font-size="${z}" font-family="Courier New,monospace" fill="#000">o</text>`:t==='\u25cf'?`<circle cx="${x+3.02}" cy="${y-2.82}" r="2.15" fill="#000"/>`:`<rect x="${x+.64}" y="${y-4.43}" width="2.26" height="2.26" fill="#000"/>`:`<text xml:space="preserve" x="${x}" y="${y}" font-size="${z}" textLength="${n}" lengthAdjust="spacingAndGlyphs" fill="#000"${s==='b'?' font-weight="700"':s==='i'?' font-style="italic"':''}>${esc(t.replace(/\u2011/g,'-'))}</text>`).join('')}</svg>`).join('');
+  const over=o.pages.length>1,n=Math.max(1,Math.ceil(-o.room/12.7));
+  f.className=over||bad.length?'over':'';
+  f.textContent=e?'':[over?`About ${n} line${n>1?'s':''} over one page`:'Fits on one page',bad.length&&`${bad.length} line${bad.length>1?'s':''} too long`].filter(Boolean).join('. ');
+  $('warn').innerHTML=[over&&'Your resume runs past one page. Shorten or remove something; the text size and spacing stay fixed.',
+    ...bad.map(p=>p.src?`"${p.r.map(r=>r[0]).join('').slice(0,50)}…" is too long to fit beside its date.`:'Your hometown, email and school address are too long to fit on one line.')].filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('');
+  each('w',p=>bad.some(b=>b.src===p)?'Too long to fit beside its date. Try a shorter name, title or location.':'');
+  each('n',p=>{const b=get(p),n=wrap([[clean(b.t),BOLD[b.k]]],10,R-MARK[LINE[b.k]].x).length;return n>1?`Takes ${n} lines on the page`:''});
+  each('g',p=>{const g=clean(get(p)),v=outOf4(g);return v!==g?`Prints as ${v}. Type the full score to change the scale.`:''});
+  each('t',p=>title(...p.split('.').map((x,i)=>i?+x:x)));
+  $('undo').disabled=!past.length;
+}
+const save=()=>{try{empty()?localStorage.removeItem(KEY):localStorage.setItem(KEY,JSON.stringify(S))}catch{$('msg').textContent='This browser is not saving your draft. Download your resume before you close the tab.'}};
+/* Undo: one step per change, or per burst of typing in one field */
+const keep=(field='')=>{const t=Date.now();if(!field||field!==typing||t-typedAt>2000){past.push(JSON.stringify(S));if(past.length>100)past.shift()}typing=field;typedAt=t};
+const lines=t=>t.split(/\r\n|[\r\n\u2028\u2029]/).map(x=>x.replace(/^\s*(?:[•●▪◦■‣⁃·\uf0b7\uf0a7]\s*|[*–—-]\s+|o\t\s*)/,'').trim()).filter(Boolean);
+const split=(p,parts,tail)=>{const k=p.split('.').slice(0,-1),i=+k.pop(),l=k.join('.'),z=parts[parts.length-1];let s=get(l)[i].k;get(l).splice(i,1,...parts.map((t,n)=>newLine(t,n?s=NEXT[s]:s)));save();draw(`${l}.${i+parts.length-1}.t`,z.length-tail)};
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(!p)return;$('msg').textContent='';
+  if(t.classList.contains('ks')){keep();set(p,t.value);save();draw(p);return}
+  if(t.type==='checkbox'){keep();set(p,t.checked);save();draw(p);return}
+  if(t.tagName==='TEXTAREA'&&/[\r\n]/.test(t.value)){ // a line break that got past the handlers below (some phone keyboards, dropped text)
+    keep();const a=t.value.split('\n');split(p,a.length===2?a:(a=>a.length?a:[''])(lines(t.value)),a.length===2?a[1].length:0);return}
+  keep(p);set(p,t.value);save();show()});
+$('form').addEventListener('beforeinput',e=>{const t=e.target;if(t.tagName!=='TEXTAREA'||!/^insert(LineBreak|Paragraph)$/.test(e.inputType)||e.isComposing||!e.cancelable)return;
+  e.preventDefault();keep();const z=t.value.slice(t.selectionEnd).trimStart();split(t.dataset.p,[t.value.slice(0,t.selectionStart).trimEnd(),z],z.length)});
+$('form').addEventListener('paste',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;
+  const raw=e.clipboardData.getData('text'),a=lines(raw);if(!a.length||a.length===1&&a[0]===raw.trim()&&!/[\r\n]/.test(raw))return;
+  e.preventDefault();keep();const z=t.value.slice(t.selectionEnd);a[0]=t.value.slice(0,t.selectionStart)+a[0];a[a.length-1]+=z;split(t.dataset.p,a,z.length)});
+$('form').addEventListener('click',e=>{const m=e.target.closest('[data-more]');
+  if(m){const j=get(m.dataset.more);more.has(j)?more.delete(j):more.add(j);draw([`[data-more="${m.dataset.more}"]`]);return}
+  const b=e.target.closest('[data-a]');if(!b)return;const {a,l}=b.dataset,i=+b.dataset.i,A=get(l),btn=(a,i)=>`[data-a="${a}"][data-l="${l}"]${i==null?'':`[data-i="${i}"]`}:not(:disabled)`;let f;
+  keep();
+  if(a==='add'){A.push(l==='edu'?newEdu():l.endsWith('.b')?newLine():newJob());f=`${l}.${A.length-1}`+(l==='edu'?'.school':l.endsWith('.b')?'.t':'.org')}
+  else if(a==='del'){A.splice(i,1);f=[btn('del',Math.min(i,A.length-1)),btn('add')]}
+  else{const j=a==='up'?i-1:i+1;[A[i],A[j]]=[A[j],A[i]];f=[btn(a,j),btn(a==='up'?'down':'up',j)]}
+  save();draw(f)});
+$('clear').onclick=()=>{if(empty())return;keep();S=blank();$('msg').textContent='';save();draw()};
+$('undo').onclick=()=>{if(!past.length)return;S=JSON.parse(past.pop());typing='';$('msg').textContent='';save();draw()};
+const fileName=()=>{const n=clean(S.name).replace(/[^\p{L}\p{M}\p{N} -]/gu,'').split(' ').filter(Boolean);
+  while(n.length>2&&/^(jr|sr|ii|iii|iv)$/i.test(n[n.length-1]))n.pop();
+  return (n.length>1?n[n.length-1]+'.'+n[0]:n[0]||'My')+'_Resume.docx'};
+$('dl').onclick=()=>{const m=$('msg');m.textContent='';
+  if(!clean(S.name)){m.textContent='Add your name first.';$('f-name').focus();return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(zip(files(S)));a.download=fileName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+  catch{m.textContent='The file was not saved. Press Download to try again.'}
+};
+/* A saved draft is copied field by field, so a damaged one cannot break the page */
+function restore(v){
+  const str=x=>typeof x==='string'?x:'',arr=x=>Array.isArray(x)?x.filter(o=>o&&typeof o==='object'):[];
+  const line=x=>x&&typeof x==='object'?newLine(str(x.t),Object.hasOwn(LINE,x.k)?x.k:''):newLine(str(x)); // older drafts stored plain text
+  const like=(t,o)=>{for(const k in t)t[k]=k==='b'?(Array.isArray(o.b)?o.b.map(line):t.b):typeof t[k]==='boolean'?o[k]===true:str(o[k]);return t};
+  const s=blank();for(const k in s)if(typeof s[k]==='string')s[k]=str(v[k]);
+  s.edu=arr(v.edu).map(o=>like(newEdu(),o));s.exp=arr(v.exp).map(o=>like(newJob(),o));s.lead=arr(v.lead).map(o=>like(newJob(),o));
+  return s;
+}
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object')S=restore(v)}catch{}
+draw();
+</script></body></html>
